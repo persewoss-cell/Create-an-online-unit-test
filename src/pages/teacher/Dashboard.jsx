@@ -8,6 +8,7 @@ import {
   watchMyExams, watchSubmissionsLive, watchKeysLive, watchClassStats, publishClassStat, ensureDirectory, changeAdminPassword, changeTeacherPassword, setExamShared, deleteExam, updateExam,
 } from '../../lib/db.js';
 import SharedImport from './SharedImport.jsx';
+import BundleImport from './BundleImport.jsx';
 import { AUTH_ERR } from './TeacherLogin.jsx';
 import { gradeSubmission } from '../../lib/grading.js';
 import { retakeState } from '../../lib/retake.js';
@@ -35,6 +36,7 @@ export default function Dashboard({ adminRoute = false }) {
   const [pwOpen, setPwOpen] = useState(false);
   const [reloadNo, setReloadNo] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
+  const [bundleOpen, setBundleOpen] = useState(false); // 평가 묶음(.json) 가져오기
   const [busyId, setBusyId] = useState('');
   // 목록 정렬 (이 기기에 기억) — 고르지 않으면 새로 만든 평가가 위로
   const [sort, setSortState] = useState(() => loadSort('exam-list-sort'));
@@ -218,11 +220,13 @@ export default function Dashboard({ adminRoute = false }) {
                 <Link to="/teacher/students" state={backState(location)} className="btn">👥 학생 명단 추가·수정</Link>
                 <Link to="/teacher/new" state={backState(location)} className="btn primary">+ 새 평가 만들기</Link>
                 <button type="button" className="btn" onClick={() => setImportOpen(true)}>📥 공유 시험지 가져오기</button>
+                <button type="button" className="btn" onClick={() => setBundleOpen(true)}>📦 평가 묶음 가져오기</button>
               </div>
             )}
           </div>
         )}
         {importOpen && <SharedImport owner={owner} myExams={exams || []} onClose={() => setImportOpen(false)} />}
+        {bundleOpen && <BundleImport owner={owner} myExams={exams || []} onClose={() => setBundleOpen(false)} />}
         {error && <div className="alert error">{error}</div>}
         {!exams && !error && <Loading />}
         {exams && !exams.length && !adminHome && (
@@ -231,6 +235,7 @@ export default function Dashboard({ adminRoute = false }) {
             <div className="row" style={{ justifyContent: 'center' }}>
               <Link to="/teacher/new" state={backState(location)} className="btn primary">문제·정답 PDF로 첫 평가 만들기</Link>
               <button type="button" className="btn" onClick={() => setImportOpen(true)}>📥 공유 시험지 가져오기</button>
+              <button type="button" className="btn" onClick={() => setBundleOpen(true)}>📦 평가 묶음 가져오기</button>
             </div>
           </div>
         )}

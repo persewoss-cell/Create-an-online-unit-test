@@ -784,3 +784,12 @@ table.exam-list td.unit-col { min-width: 160px; }
 .rv-tab.on { background: var(--surface); color: var(--primary); padding-bottom: 8px; box-shadow: inset 0 3px 0 var(--primary); position: relative; z-index: 1; }
 .rv-box { border: 1px solid var(--line); border-radius: 0 10px 10px 10px; background: var(--surface); padding: 12px; }
 .rv-box > .review-item:first-child { margin-top: 0; }
+
+/* 수행평가 A·B·C */
+.abc { display: inline-block; min-width: 26px; padding: 1px 8px; border-radius: 999px; font-weight: 800; }
+.abc-A { background: var(--ok-weak); color: var(--ok); }
+.abc-B { background: var(--primary-weak); color: var(--primary); }
+.abc-C { background: var(--warn-weak); color: var(--warn); }
+
+/* 학생 답 칸 위 안내 (같은 그림을 보는 여러 문항에서 무엇을 쓰는지) */
+.answer-guide { margin: -2px 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--primary-weak); color: #1d3f8a; font-weight: 600; font-size: 15px; line-height: 1.45; }

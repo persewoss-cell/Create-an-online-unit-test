@@ -12,7 +12,7 @@ import { findSameExam, sameExamMessage } from '../../lib/examDup.js';
 import {
   watchExamLive, watchKeysLive, watchSubmissionsLive, setOverride, setOverrideAll, deleteSubmission, setRetake, setRetakeJudge, updateExam, saveQuestionsAndKeys, deleteExam, getPages, replacePages, watchMyExams, listRoster, setAllCorrect,
 } from '../../lib/db.js';
-import { gradeSubmission, partPoints, partEarned } from '../../lib/grading.js';
+import { gradeSubmission, partPoints, partEarned, abcGrade } from '../../lib/grading.js';
 import { retakeState, retakeMessage } from '../../lib/retake.js';
 import RetakeHistory, { DrawnAnswer } from '../../components/RetakeHistory.jsx';
 import SaveErrorDialog, { ErrorLine } from '../../components/SaveErrorDialog.jsx';
@@ -353,7 +353,7 @@ function ResultsTab({ exam, graded, onOpen, onJudge, examId, keys, onPrint, page
       <table className="data results-table sticky-head">
         <thead>
           <tr>
-            <th>반</th><th>번</th><th>이름</th><th className="c">점수</th><th className="c">오답 재응시</th><th className="c">결과지</th>
+            <th>반</th><th>번</th><th>이름</th><th className="c">점수</th>{exam.kind === 'performance' && <th className="c" title="수행평가: 50% 이상 A, 맞힌 칸 0~1개 C, 그 사이 B">평가</th>}<th className="c">오답 재응시</th><th className="c">결과지</th>
             {exam.questions.map((q) => <th key={q.no} className="c qcol">{q.no}</th>)}
             <th />
           </tr>
@@ -365,6 +365,11 @@ function ResultsTab({ exam, graded, onOpen, onJudge, examId, keys, onPrint, page
               <td>{s.number}</td>
               <td className="nowrap">{s.name}</td>
               <td className="c"><b>{r.score100}</b></td>
+              {exam.kind === 'performance' && (
+                <td className="c" title={r.reviewCount ? '검토 요청이 남아 있어 바뀔 수 있어요' : ''}>
+                  <span className={`abc abc-${abcGrade(exam, r)}`}>{abcGrade(exam, r)}</span>{r.reviewCount > 0 && <span className="muted small"> ?</span>}
+                </td>
+              )}
               <td className="c nowrap small"><RetakeCell st={states[s.id]} score={r.score100} onOpen={() => setRetakeOf(s.id)} /></td>
               <td className="c">
                 <span className="row" style={{ gap: 4, flexWrap: 'nowrap', justifyContent: 'center' }}>
@@ -549,7 +554,7 @@ function FirstReviewItem({ s, it, q, exam, keys, pages, onJudge }) {
           <div className="ans">{answerToText(q, s.answers?.[q.no])}</div>
           <div className="small" style={{ fontWeight: 600, marginTop: 8 }}>정답</div>
           <div className="ans" style={{ background: 'var(--ok-weak)' }}>{keyToText(q, keys[q.no])}</div>
-          {partPoints(q) ? (
+          {partPoints(q) || ((q.type === 'essay' || q.manual) && Number(q.points) > 1) ? (
             <PartialJudge q={q} it={it} onJudge={onJudge} />
           ) : (
             <div className="row" style={{ marginTop: 12 }}>
@@ -574,7 +579,16 @@ function PartialJudge({ q, it, onJudge }) {
   const pp = partPoints(q);
   return (
     <div className="stack" style={{ marginTop: 12, gap: 8 }}>
-      <div className="small muted">부분 점수: {pp.map((p, i) => `(${i + 1}) ${p}점`).join(' · ')}</div>
+      {pp
+        ? <div className="small muted">부분 점수: {pp.map((p, i) => `(${i + 1}) ${p}점`).join(' · ')}</div>
+        : <div className="small muted">배점 {points}점 — 채점 기준에 맞는 점수를 눌러 주세요.</div>}
+      {!pp && points <= 10 && (
+        <div className="row" style={{ gap: 6 }}>
+          {Array.from({ length: Math.floor(points) - 1 }, (_, i) => i + 1).map((k) => (
+            <button key={k} className="btn" onClick={() => onJudge(k)}>{k}점</button>
+          ))}
+        </div>
+      )}
       <div className="row">
         <button className="btn ok lg" onClick={() => onJudge(ok >= points ? 'correct' : ok)}>
           {ps ? '확인할 부분 정답 인정' : '정답 인정'} ({ok}점)

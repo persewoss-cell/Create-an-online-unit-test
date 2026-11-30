@@ -264,7 +264,8 @@ function TeacherManual() {
 
       <Section id="t-list" icon="📋" title="3. 내 단원평가 목록">
         <ul className="m-list">
-          <li>위쪽 버튼: <B>👥 학생 명단 추가·수정</B> <B kind="primary">+ 새 평가 만들기</B> <B>📥 공유 시험지 가져오기</B></li>
+          <li>위쪽 버튼: <B>👥 학생 명단 추가·수정</B> <B kind="primary">+ 새 평가 만들기</B> <B>📥 공유 시험지 가져오기</B> <B>📦 평가 묶음 가져오기</B></li>
+          <li><B>📦 평가 묶음 가져오기</B> — 받은 <b>평가 묶음 파일(.json)</b>을 올리면 문제지·문항·정답·배점이 들어간 여러 평가(예: 수행평가)가 내 반 평가로 한꺼번에 <Badge>개시 전</Badge>으로 만들어져요. 이미 같은 제목이 있으면 처음에는 체크가 빠져 있어요.</li>
           <li>
             표의 열: <b>학년 · 학기 · 과목 · 단원</b> ·
             <b> 상태</b>(<Badge>개시 전</Badge> <Badge kind="open">응시 중</Badge> <Badge kind="closed">마감</Badge>) ·
@@ -431,6 +432,8 @@ function TeacherManual() {
           </li>
           <li>
             <b>결과</b> 탭 표: 반·번·이름·점수·오답 재응시·결과지·문항별 <Mark s="correct" /> <Mark s="wrong" /> <Mark s="review" />
+            <br />
+            <span className="small"><b>수행평가</b>는 점수 옆에 <b>A·B·C</b>가 나와요(엑셀에도): 점수 50% 이상 <b>A</b>, 점수를 받은 칸이 0~1개면 <b>C</b>, 그 사이 <b>B</b>. 검토 요청이 남아 있으면 옆에 ?가 붙어요. 배점이 2점 이상인 서술형은 검토 요청에서 <B>1점</B> <B>2점</B>처럼 점수를 바로 줄 수 있어요.</span>
             <br />
             <span className="small">O/X/? 를 누르면 판정이 <b>자동 → 정답 → 오답 → 자동</b> 순서로 바뀌어요. 테두리가 있는 표시는 선생님이 직접 판정한 것이에요. 점수는 학생 화면에도 바로 반영돼요.</span>
           </li>

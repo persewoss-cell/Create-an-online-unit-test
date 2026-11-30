@@ -275,7 +275,7 @@ export function AnswerInput({ q, value, onChange = () => {}, answerKey, disabled
         <div className="small muted">□ 칸마다 순서대로 답을 쓰세요.</div>
         {Array.from({ length: q.blankCount }, (_, i) => (
           <label key={i} className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
-            <span className="small" style={{ width: 56, flexShrink: 0, fontWeight: 600 }}>{ord[i]} 칸</span>
+            <span className="small" style={{ minWidth: 56, flexShrink: 0, fontWeight: 600 }}>{q.boxLabels?.[i] || `${ord[i]} 칸`}</span>
             <input
               type="text"
               value={vals[i] ?? ''}
@@ -285,7 +285,7 @@ export function AnswerInput({ q, value, onChange = () => {}, answerKey, disabled
                 onChange(next);
               }}
               placeholder={show ? keyParts[i] || '' : '답'}
-              aria-label={`${q.no}번 ${ord[i]} 칸`}
+              aria-label={`${q.no}번 ${q.boxLabels?.[i] || `${ord[i]} 칸`}`}
               disabled={disabled}
             />
           </label>

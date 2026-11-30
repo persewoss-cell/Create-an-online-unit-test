@@ -108,6 +108,9 @@ export function fromItems(items) {
       ...(it.fullText ? { fullText: it.fullText } : {}),
       ...(it.blankInfo?.length ? { blankInfo: it.blankInfo } : {}),
       ...(it.commonBlank ? { commonBlank: true } : {}),
+      // 학생 답 칸 위에 보여 줄 안내(여러 문항이 같은 그림을 볼 때 무엇을 쓰는지)와 □ 칸 이름
+      ...(String(it.guide || '').trim() ? { guide: String(it.guide).trim() } : {}),
+      ...(it.boxLabels?.some((l) => String(l || '').trim()) ? { boxLabels: it.boxLabels.map((l) => String(l || '')) } : {}),
     };
     let k = key;
     if (hasParts) {

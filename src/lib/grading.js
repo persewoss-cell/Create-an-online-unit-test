@@ -254,8 +254,9 @@ function gradeEssay(key, answer, rule) {
     ? `핵심어 ${hits.length}/${keywords.length}개 포함${hits.length ? ` (${hits.join(', ')})` : ''}`
     : `모범 답안 유사도 ${Math.round(dice * 100)}%`;
 
-  // 모범답안 문장과 거의 같으면 정답
-  if (dice >= 0.85) return { status: 'correct', reason: detail };
+  // 모범답안 문장과 거의 같으면 정답 (선생님이 정한 핵심어가 있으면 핵심어도 충분히 들어 있어야 함
+  // — 예: 높임말 고쳐 쓰기에서 '먹고 싶으세요'는 문장은 비슷해도 '드시'가 빠져 틀림)
+  if (dice >= 0.85 && (!keywords.length || coverage >= rule.essayCorrect)) return { status: 'correct', reason: detail };
   const strongCoverage = keywords.length ? coverage >= rule.essayCorrect : dice >= 0.6;
   if (strongCoverage) {
     // 핵심어는 들어 있지만 부정 표현이 모범답안과 다르면 교사 확인
@@ -329,6 +330,17 @@ function gradeAnswerBase(question, key, answer, leniency = 'normal', subject = '
  * @param {Record<string,object>} keys  문항 번호 → 정답 키
  * @param {{answers:Record<string,any>, overrides?:Record<string,'correct'|'wrong'>}} submission
  */
+/**
+ * 수행평가 A·B·C: 점수가 50% 이상이면 A, 맞힌(점수를 받은) 칸이 0~1개면 C, 그 사이는 B.
+ * 수행평가(exam.kind === 'performance')가 아니면 null
+ */
+export function abcGrade(exam, result) {
+  if (exam?.kind !== 'performance' || !result) return null;
+  if (result.score100 >= 50) return 'A';
+  const got = result.items.filter((it) => it.earned > 0).length;
+  return got <= 1 ? 'C' : 'B';
+}
+
 /** 선생님이 "모두 정답 처리"한 문항 번호들 (문제가 잘못 나왔을 때 응시한 학생 모두 정답) */
 export function allCorrectSet(exam) {
   return new Set((exam?.allCorrect || []).map(Number));

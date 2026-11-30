@@ -1,5 +1,5 @@
 // 평가 결과를 엑셀(.xlsx)로 내보내기
-import { gradeSubmission } from './grading.js';
+import { gradeSubmission, abcGrade } from './grading.js';
 import { answerToText, keyToText } from './format.js';
 
 const MARK = { correct: 'O', wrong: 'X', review: '검토' };
@@ -34,22 +34,26 @@ export async function exportResultsXlsx(exam, keys, submissions) {
   ws.addRow([exam.title]).font = { bold: true, size: 14 };
   ws.addRow([`${exam.grade}학년 ${exam.semester}학기 · ${exam.subject} · ${exam.unit || ''}`]);
   ws.addRow([]);
+  // 수행평가는 점수 옆에 A·B·C 칸
+  const abc = exam.kind === 'performance';
+  const off = abc ? 1 : 0;
   const head = ws.addRow([
-    '학년', '반', '번호', '이름', '점수(100점)', '득점', '맞은 개수', '등수', '제출 시각',
+    '학년', '반', '번호', '이름', '점수(100점)', ...(abc ? ['평가(A·B·C)'] : []), '득점', '맞은 개수', '등수', '제출 시각',
     ...qs.map((q) => `${q.no}번`),
   ]);
   headerStyle(head);
   const ranks = ranksOf(rows.map((x) => x.r.score100));
   rows.forEach(({ s, r }, ri) => {
     const row = ws.addRow([
-      s.grade, s.classNo, s.number, s.name, r.score100, r.earned, r.correctCount, ranks[ri],
+      s.grade, s.classNo, s.number, s.name, r.score100, ...(abc ? [abcGrade(exam, r)] : []), r.earned, r.correctCount, ranks[ri],
       s.submittedAt?.toDate ? s.submittedAt.toDate() : '',
       ...r.items.map((it) => (it.partial ? `△${it.earned}` : MARK[it.status])),
     ]);
-    row.getCell(8).alignment = { horizontal: 'center' };
-    row.getCell(9).numFmt = 'yyyy-mm-dd hh:mm';
+    row.getCell(8 + off).alignment = { horizontal: 'center' };
+    if (abc) row.getCell(6).alignment = { horizontal: 'center' };
+    row.getCell(9 + off).numFmt = 'yyyy-mm-dd hh:mm';
     r.items.forEach((it, i) => {
-      const c = row.getCell(10 + i);
+      const c = row.getCell(10 + off + i);
       c.alignment = { horizontal: 'center' };
       if (it.status === 'wrong') c.font = { color: { argb: 'FFC62828' } };
       if (it.status === 'review') c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } };
@@ -61,7 +65,7 @@ export async function exportResultsXlsx(exam, keys, submissions) {
     ws.addRow(['', '', '', '평균', Math.round(avg * 10) / 10]).font = { bold: true };
   }
   ws.columns.forEach((col, i) => {
-    col.width = i === 3 ? 10 : i === 8 ? 17 : i >= 9 ? 6 : 9;
+    col.width = i === 3 ? 10 : i === 8 + off ? 17 : i >= 9 + off ? 6 : 9;
   });
   ws.views = [{ state: 'frozen', xSplit: 4, ySplit: 4 }];
 

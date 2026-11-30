@@ -333,6 +333,7 @@ export default function TakeExam({ retake = false, preview = null }) {
         <span className="answer-no">{q.no}번</span>
         <span className="muted small">{TYPE_LABEL[q.type]} · {q.points}점</span>
       </div>
+      {q.guide && <div className="answer-guide">{q.guide}</div>}
       {isDraw && (
         <DrawToolbar
           tool={tool}
