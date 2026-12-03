@@ -7,7 +7,7 @@ import { GradedPaper, Regions, regionsOf, stackRatio } from '../../components/Ex
 import { DrawLayer } from '../../components/Drawing.jsx';
 import MetaFields, { subjectName, SUBJECTS } from '../../components/MetaFields.jsx';
 import { useTeacher } from '../../components/TeacherAuth.jsx';
-import { classTarget } from '../../lib/school.js';
+import { classTarget, absentStudents, absentNames } from '../../lib/school.js';
 import { findSameExam, sameExamMessage } from '../../lib/examDup.js';
 import {
   watchExamLive, watchKeysLive, watchSubmissionsLive, setOverride, setOverrideAll, deleteSubmission, setRetake, setRetakeJudge, updateExam, saveQuestionsAndKeys, deleteExam, getPages, replacePages, watchMyExams, listRoster, setAllCorrect,
@@ -101,11 +101,7 @@ export default function ExamDetail() {
   }
 
   // 미응시자: 이 평가를 보는 반(학년·반) 명단 중 아직 답안이 없는 학생 (번호순)
-  const taken = new Set(subs.map((s) => s.studentId || s.id));
-  const absent = (roster || [])
-    .filter((r) => r.grade === exam.grade && (!exam.classes?.length || exam.classes.includes(r.classNo)))
-    .filter((r) => !taken.has(`${r.grade}-${r.classNo}-${r.number}`));
-  const multiClass = new Set(absent.map((r) => r.classNo)).size > 1;
+  const absent = absentStudents(roster, exam, subs);
   const avg = graded.length ? Math.round((graded.reduce((a, g) => a + g.r.score100, 0) / graded.length) * 10) / 10 : '-';
   const detailRow = detail && graded.find((g) => g.s.id === detail);
 
@@ -143,7 +139,7 @@ export default function ExamDetail() {
         {roster?.length > 0 && (
           <div className="absent" data-testid="absent">
             {absent.length
-              ? <><b>미응시 {absent.length}명:</b> {absent.map((r) => `${multiClass ? `${r.classNo}반 ` : ''}${r.number}번 ${r.name}`).join(', ')}</>
+              ? <><b>미응시 {absent.length}명:</b> {absentNames(absent)}</>
               : '미응시자 없음'}
           </div>
         )}

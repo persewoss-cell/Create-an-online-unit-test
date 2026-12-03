@@ -269,7 +269,7 @@ function TeacherManual() {
           <li>
             표의 열: <b>학년 · 학기 · 과목 · 단원</b> ·
             <b> 상태</b>(<Badge>개시 전</Badge> <Badge kind="open">응시 중</Badge> <Badge kind="closed">마감</Badge>) ·
-            <b> 응시</b>(낸 학생 수) · <b>평균</b> · <b>검토 요청</b>(<Badge kind="review">3건</Badge>을 누르면 검토 화면) · <b>공유</b> · <b>삭제</b>
+            <b> 응시</b>(낸 학생 수 — 마우스를 올리면, 태블릿은 누르면 <span style={{ color: 'var(--bad)' }}>미응시자</span>가 보여요) · <b>평균</b> · <b>검토 요청</b>(<Badge kind="review">3건</Badge>을 누르면 검토 화면) · <b>공유</b> · <b>삭제</b>
           </li>
           <li>
             <b>단원</b>(파란 글씨)을 누르면 그 평가 화면으로 들어가요. 단원을 비워 둔 평가는 평가 제목이 보여요.

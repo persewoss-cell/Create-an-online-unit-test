@@ -5,14 +5,14 @@ import TeacherBar from '../../components/TeacherBar.jsx';
 import Loading from '../../components/Loading.jsx';
 import { useTeacher } from '../../components/TeacherAuth.jsx';
 import {
-  watchMyExams, watchSubmissionsLive, watchKeysLive, watchClassStats, publishClassStat, ensureDirectory, changeAdminPassword, changeTeacherPassword, setExamShared, deleteExam, updateExam,
+  watchMyExams, watchSubmissionsLive, listRoster, watchKeysLive, watchClassStats, publishClassStat, ensureDirectory, changeAdminPassword, changeTeacherPassword, setExamShared, deleteExam, updateExam,
 } from '../../lib/db.js';
 import SharedImport from './SharedImport.jsx';
 import BundleImport from './BundleImport.jsx';
 import { AUTH_ERR } from './TeacherLogin.jsx';
 import { gradeSubmission } from '../../lib/grading.js';
 import { retakeState } from '../../lib/retake.js';
-import { MIN_TEACHER_PASSWORD, classTarget, teacherLabel } from '../../lib/school.js';
+import { MIN_TEACHER_PASSWORD, classTarget, teacherLabel, absentStudents, absentNames } from '../../lib/school.js';
 import AdminPanel from './AdminPanel.jsx';
 import { sortExams } from '../../lib/examSort.js';
 import { stableKey } from '../../lib/format.js';
@@ -32,6 +32,14 @@ export default function Dashboard({ adminRoute = false }) {
   }, [adminRoute, location.key]);
   const [exams, setExams] = useState(null);
   const [stats, setStats] = useState({});
+  // 학생 명단 → 목록의 응시 칸에 마우스를 올리면 미응시자
+  const [roster, setRoster] = useState(null);
+  useEffect(() => {
+    setRoster(null);
+    if (!owner?.uid || !owner.school) return;
+    listRoster(owner).then(setRoster).catch(() => setRoster([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner?.uid]);
   const [error, setError] = useState('');
   const [pwOpen, setPwOpen] = useState(false);
   const [reloadNo, setReloadNo] = useState(0);
@@ -157,6 +165,7 @@ export default function Dashboard({ adminRoute = false }) {
         ...st,
         [id]: {
           count: x.subs.length,
+          subs: x.subs, // 미응시자 계산용
           review: graded.reduce((a, r, i) => a + r.reviewCount + retakeState(x.exam, x.keys, x.subs[i], r).pending.length, 0),
           avg: graded.length ? Math.round((graded.reduce((a, r) => a + r.score100, 0) / graded.length) * 10) / 10 : null,
         },
@@ -279,7 +288,22 @@ export default function Dashboard({ adminRoute = false }) {
                           {STATUS[e.status]} <span aria-hidden="true">↻</span>
                         </button>
                       </td>
-                      <td className="c">{st ? `${st.count}명` : '…'}</td>
+                      <td className="c">
+                        {st ? (
+                          roster?.length ? (
+                            // 마우스를 올리면(태블릿은 누르면) 미응시자가 보인다
+                            <span className="absent-tip" tabIndex={0}>
+                              {st.count}명
+                              <span className="absent-pop" role="tooltip">
+                                {(() => {
+                                  const a = absentStudents(roster, e, st.subs);
+                                  return a.length ? <><b>미응시 {a.length}명</b><br />{absentNames(a)}</> : '미응시자 없음';
+                                })()}
+                              </span>
+                            </span>
+                          ) : `${st.count}명`
+                        ) : '…'}
+                      </td>
                       <td className="c">{st?.avg ?? '-'}</td>
                       <td className="c">
                         {st?.review ? (

@@ -66,3 +66,20 @@ export function sharerLabel(e) {
   if (e.school && e.grade && classNo) return `${shortSchool(e.school)} ${e.grade}-${classNo}`;
   return e.sharedBy || e.ownerName || '';
 }
+
+/**
+ * 미응시자: 이 평가를 보는 반(학년·반) 명단 중 아직 답안이 없는 학생 (명단 순서 = 번호순)
+ * @param {object[]} roster 선생님 학생 명단 @param {object} exam @param {object[]} subs 답안들
+ */
+export function absentStudents(roster, exam, subs) {
+  const taken = new Set((subs || []).map((s) => s.studentId || s.id));
+  return (roster || [])
+    .filter((r) => r.grade === exam.grade && (!exam.classes?.length || exam.classes.includes(r.classNo)))
+    .filter((r) => !taken.has(`${r.grade}-${r.classNo}-${r.number}`));
+}
+
+/** 미응시자 이름표: "4번 김영희, 9번 박새로" (여러 반이면 "2반 4번 …") */
+export function absentNames(list) {
+  const multi = new Set(list.map((r) => r.classNo)).size > 1;
+  return list.map((r) => `${multi ? `${r.classNo}반 ` : ''}${r.number}번 ${r.name}`).join(', ');
+}
