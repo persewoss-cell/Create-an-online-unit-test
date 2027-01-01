@@ -7,6 +7,7 @@ import StudentLogin from './student/StudentLogin.jsx';
 import TeacherLoginForm from './teacher/TeacherLoginForm.jsx';
 import AlreadyLoggedIn from '../components/AlreadyLoggedIn.jsx';
 import ManualDialog from './Manual.jsx';
+import InstallButton from '../components/InstallButton.jsx';
 import heroImg from '../assets/hero.webp';
 
 const TABS = [
@@ -49,7 +50,11 @@ export default function Home() {
           ))}
         </div>
         {tab === 'teacher' ? (teacher ? <AlreadyLoggedIn /> : <TeacherLoginForm />) : <StudentLogin />}
-        <button type="button" className="btn block manual-btn" onClick={() => setManual(true)}>📖 사용설명서</button>
+        {/* 사용설명서 · 앱 설치 (설치한 앱으로 열면 앱 설치 버튼은 숨김) */}
+        <div className="home-actions">
+          <button type="button" className="btn manual-btn" onClick={() => setManual(true)}>📖 사용설명서</button>
+          <InstallButton />
+        </div>
         {manual && <ManualDialog initial={tab} onClose={closeManual} />}
         {tab === 'teacher' && (
           <div className="teacher-link"><Link to="/admin">관리자 로그인 →</Link></div>
